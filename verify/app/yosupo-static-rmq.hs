@@ -10,5 +10,5 @@ main = do
   xs <- ints
   lrs <- VU.replicateM q ints2
 
-  let tbl = Tbl.new $ VU.map Min xs
+  let tbl = Tbl.build $ VU.map Min xs
   printBSB . unlinesBSB $ VU.map (getMin . uncurry (Tbl.prod tbl)) lrs
