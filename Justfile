@@ -172,7 +172,7 @@ coverage *args:
 locate-deps:
     ghc-pkg field '*' library-dirs
 
-# check CI files
+# checks `actions.lock` and runs `zizmor`
 ci-check:
-    pinact run -update
+    gh actions-lock
     zizmor . --fix=all

@@ -11,7 +11,11 @@ local linters = new Mapping<String, Step> {
   ["trailing-whitespace"] = Builtins.trailing_whitespace
   ["merge-conflict"] = Builtins.check_merge_conflict
   ["large-files"] = Builtins.check_added_large_files
-  ["pinact"] = Builtins.pinact
+  ["actions-lock"] {
+    glob = List(".github/**/*.yml", ".github/**/*.yaml", ".github/workflows/actions.lock")
+    check = "gh actions-lock --verify-local"
+    fix = "gh actions-lock --no-interactive"
+  }
   ["zizmor"] = Builtins.zizmor
 }
 
