@@ -1,6 +1,24 @@
 # Just a task runner
 # <https://github.com/casey/just>
 
+alias be := bench
+alias b := build
+alias c := check
+alias d := doc
+alias dt := doctest
+alias dtf := doctest-fzf
+alias fmt := format
+alias f := format
+alias m := measure
+alias t := test
+alias tf := test-fzf
+alias mt := many-test
+alias mmt := many-many-test
+alias to := touch
+alias v := verify
+alias va := verify-all
+alias ta := test-all
+
 # shows this help message
 help:
     @just -l
@@ -9,22 +27,13 @@ help:
 bench:
     cabal bench --enable-tests --benchmark-options='--output a.html'
 
-[private]
-alias be := bench
-
 # builds the library
 build *args:
     cabal build {{args}}
 
-[private]
-alias b := build
-
 # shows all warnings and errors
 check:
     cabal build --ghc-options="-fforce-recomp -fno-code"
-
-[private]
-alias c := check
 
 # builds the library with Core output
 core *args:
@@ -35,18 +44,12 @@ doc *args:
     cabal haddock {{args}}
 
 [private]
-alias d := doc
-
-[private]
 do *args:
     cabal haddock --open {{args}}
 
 # runs doctest
 doctest *args:
     cabal repl --with-ghc=doctest --repl-options='-w -Wdefault' {{args}}
-
-[private]
-alias dt := doctest
 
 # runs doctest for modules selected with fzf (multi-select with Tab)
 doctest-fzf *args:
@@ -59,9 +62,6 @@ doctest-fzf *args:
     opts=$(printf -- '--repl-options=%s\n' $files)
     cabal repl --with-ghc=doctest --repl-options='-w -Wdefault' --repl-no-load $opts
 
-[private]
-alias dtf := doctest-fzf
-
 # runs the lazysegtree example
 eg:
     cabal run example-lazy-segtree
@@ -69,12 +69,6 @@ eg:
 # runs treefmt
 format:
     nix fmt
-
-[private]
-alias fmt := format
-
-[private]
-alias f := format
 
 # runs cabal-gild
 format-cabal:
@@ -89,15 +83,9 @@ format-cabal:
 measure:
     cabal clean && cabal build ac-library-hs --ghc-options "-ddump-to-file -ddump-timings" && nix run nixpkgs#time-ghc-modules
 
-[private]
-alias m := measure
-
 # runs local test (parameter example: '-p /SegTree/')
 test opts='':
     cabal test --enable-tests --test-options '{{opts}}'
-
-[private]
-alias t := test
 
 # runs local test for modules selected with fzf (multi-select with Tab)
 test-fzf *args:
@@ -111,22 +99,13 @@ test-fzf *args:
     filter=$(echo "$patterns" | sed 's|.*|/&/|' | paste -sd '\|\|' -)
     cabal test --enable-tests --test-options "-p \"$filter\""
 
-[private]
-alias tf := test-fzf
-
 # runs local test a large number of QuickCheck tests
 many-test opts='':
     cabal test --enable-tests --test-options '--quickcheck-tests 1000 {{opts}}'
 
-[private]
-alias mt := many-test
-
 # runs local test a large number of QuickCheck tests
 many-many-test opts='':
     cabal test --enable-tests --test-options '--quickcheck-tests 10000 {{opts}}'
-
-[private]
-alias mmt := many-many-test
 
 # runs local test a large number of QuickCheck tests
 mmmt opts='':
@@ -136,9 +115,6 @@ mmmt opts='':
 touch:
     touch verify/app/*
 
-[private]
-alias to := touch
-
 # runs local test for selected online judge problems
 verify:
     #!/usr/bin/env bash
@@ -147,22 +123,13 @@ verify:
     touch $files
     oj-verify run $files --tle 30 -j $(nproc)
 
-[private]
-alias v := verify
-
 # runs local test for all of the online judge problems
 verify-all:
     cd verify && touch app/* && oj-verify run app/*.hs --tle 30 -j $(nproc)
 
-[private]
-alias va := verify-all
-
 # runs all of the local tests
 test-all:
     cabal build && just test && just doctest && just verify-all
-
-[private]
-alias ta := test-all
 
 # runs tests and outputs hpc test coverage
 coverage *args:
