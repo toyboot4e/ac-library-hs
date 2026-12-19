@@ -109,6 +109,8 @@
             }
             ''
               export HOME=$TMPDIR NIX_GHC="$(command -v ghc)" NIX_GHC_LIBDIR="$(ghc --print-libdir)"
+              # the default config adds Hackage, which cabal fetches even with `--offline`
+              export CABAL_CONFIG=/dev/null
               cp -r --no-preserve=mode ${libSrc} src
               cd src
               printf 'packages: ./ac-library-hs.cabal\n' > cabal.project

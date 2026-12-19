@@ -65,6 +65,8 @@ jobs:
       - name: Run oj-verify
         working-directory: verify
         env:
+          # no Hackage repository: use only the Haskell packages from Nix
+          CABAL_CONFIG: /dev/null
           NUM_PARALLEL: '15'
           PARALLEL_INDEX: ${{ matrix.parallel-index }}
         shell: nix develop ..#verify --command bash -e {0}
