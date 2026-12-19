@@ -47,7 +47,6 @@ common dependencies
 
   -- ghc-options:        -Wall -O2 -fllvm
   build-depends:
-    QuickCheck,
     ac-library-hs,
     base >=4.9 && <4.22,
     bitvec <1.2,
@@ -55,6 +54,7 @@ common dependencies
     containers,
     mtl,
     primitive >=0.6.4.0 && <0.10,
+    QuickCheck,
     transformers,
     vector >=0.13.0 && <0.14,
     vector-algorithms <0.10,

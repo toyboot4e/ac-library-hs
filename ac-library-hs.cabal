@@ -20,8 +20,8 @@ maintainer: toyboot4e <toyboot4e@gmail.com>
 build-type: Simple
 extra-doc-files:
   CHANGELOG.md
-  README.md
   examples/README.md
+  README.md
 
 tested-with: ghc ==9.8.4
 
@@ -69,9 +69,9 @@ library
     AtCoder.Extra.DynSparseSegTree.Raw
     AtCoder.Extra.Graph
     AtCoder.Extra.HashMap
+    AtCoder.Extra.IntervalMap
     AtCoder.Extra.IntMap
     AtCoder.Extra.IntSet
-    AtCoder.Extra.IntervalMap
     AtCoder.Extra.Ix0
     AtCoder.Extra.KdTree
     AtCoder.Extra.LazyKdTree
@@ -166,9 +166,9 @@ test-suite ac-library-hs-test
     Tests.Extra.Graph
     Tests.Extra.HashMap
     Tests.Extra.Hld
+    Tests.Extra.IntervalMap
     Tests.Extra.IntMap
     Tests.Extra.IntSet
-    Tests.Extra.IntervalMap
     Tests.Extra.Ix0
     Tests.Extra.KdTree
     Tests.Extra.LazyKdTree
@@ -220,11 +220,11 @@ test-suite ac-library-hs-test
   hs-source-dirs: test
   main-is: Main.hs
   build-depends:
-    QuickCheck ^>=2.17.0.0,
     ac-library-hs,
     containers ^>=0.8,
     hspec ^>=2.11.17,
     mtl ^>=2.3.2,
+    QuickCheck ^>=2.17.0.0,
     quickcheck-classes ^>=0.6.5.0,
     semirings ^>=0.7,
     tasty ^>=1.5.4,
@@ -292,10 +292,10 @@ test-suite benchlib-test
   hs-source-dirs: benchmarks
   main-is: TestMain.hs
   build-depends:
-    QuickCheck ^>=2.17.0.0,
     ac-library-hs,
     hspec ^>=2.11.17,
     mtl ^>=2.3.2,
+    QuickCheck ^>=2.17.0.0,
     tagged ^>=0.8.10,
     tasty ^>=1.5.4,
     tasty-hunit ^>=0.10.2,
