@@ -1,0 +1,38 @@
+amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
+
+local linters = new Mapping<String, Step> {
+  ["treefmt"] {
+    glob = List("**/*.hs", "**/*.cabal", "cabal.project")
+    check = "treefmt --ci --quiet --on-unmatched debug {{files}}"
+    fix = "treefmt --quiet --on-unmatched debug {{files}}"
+  }
+  ["newlines"] = Builtins.newlines
+  ["trailing-whitespace"] = Builtins.trailing_whitespace
+  ["merge-conflict"] = Builtins.check_merge_conflict
+  ["large-files"] = Builtins.check_added_large_files
+  ["pinact"] = Builtins.pinact
+  ["zizmor"] = Builtins.zizmor
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = linters
+  }
+  ["commit-msg"] {
+    steps {
+      ["conventional-commit"] {
+        check = "hk util check-conventional-commit --allowed-types build,chore,ci,dev,docs,feat,fix,perf,refactor,revert,style,test,wip {{commit_msg_file}}"
+      }
+    }
+  }
+  ["check"] {
+    steps = linters
+  }
+  ["fix"] {
+    fix = true
+    steps = linters
+  }
+}

@@ -2,8 +2,9 @@
   description = "ac-library-hs - Haskell port of ac-library for competitive programming n AtCoder";
 
   inputs = {
-    haskellNix.url = "github:input-output-hk/haskell.nix";
+    haskellNix.url = "github:input-output-hk/haskell.nix/616412e0f1d07c9983b0e19c85490f868a6c0e52";
     nixpkgs.follows = "haskellNix/nixpkgs-unstable";
+    nixpkgs-tools.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     treefmt-nix.url = "github:numtide/treefmt-nix";
   };
 
@@ -11,6 +12,7 @@
     {
       self,
       nixpkgs,
+      nixpkgs-tools,
       haskellNix,
       treefmt-nix,
     }:
@@ -26,6 +28,7 @@
         }
       );
       forEachSystem = f: lib.genAttrs systems (system: f pkgsFor.${system});
+      toolsFor = lib.genAttrs systems (system: nixpkgs-tools.legacyPackages.${system});
 
       treefmtEval = forEachSystem (
         pkgs:
@@ -75,11 +78,22 @@
               # Formatting
               treefmtEval.${pkgs.stdenv.hostPlatform.system}.config.build.wrapper
               haskellPackages.cabal-gild
-
+            ]
+            ++ (with toolsFor.${pkgs.stdenv.hostPlatform.system}; [
               # CI tools
               pinact
               zizmor
-            ];
+
+              # Git hooks
+              hk
+              pkl
+            ]);
+            shellHook = ''
+              if git rev-parse --git-dir >/dev/null 2>&1 \
+                && ! git config --get hook.hk-commit-msg.command >/dev/null; then
+                hk install
+              fi
+            '';
           };
         }
       );
