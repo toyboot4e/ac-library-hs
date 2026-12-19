@@ -1,5 +1,0 @@
-# See https://docs.zizmor.sh/configuration/
-rules:
-  unpinned-uses:
-    ignore:
-      - action.yml

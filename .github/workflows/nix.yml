@@ -1,0 +1,74 @@
+name: Nix CI
+
+on:
+  push:
+    branches: '**'
+  pull_request:
+    branches-ignore: '**'
+
+concurrency:
+  group: nix-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Flake check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v32.1.1
+        with:
+          github_access_token: ${{ github.token }}
+
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
+        with:
+          use-flakehub: false
+          diagnostic-endpoint: ''
+
+      - name: Run flake checks
+        run: nix flake check -L
+
+      - name: Build the verify shell
+        run: nix develop .#verify -L --command true
+
+  verify:
+    needs: check
+    name: Verify (${{ matrix.parallel-index }}/15)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        parallel-index: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v32.1.1
+        with:
+          github_access_token: ${{ github.token }}
+
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
+        with:
+          use-flakehub: false
+          diagnostic-endpoint: ''
+
+      # TODO: cache `~/.cache/online-judge-tools/library-checker-problems/`
+      # TODO: cache `.verify-helper/cache/`
+
+      - name: Run oj-verify
+        working-directory: verify
+        env:
+          NUM_PARALLEL: '15'
+          PARALLEL_INDEX: ${{ matrix.parallel-index }}
+        shell: nix develop ..#verify --command bash -e {0}
+        run: |
+          mapfile -t files < <(find app/ -type f | awk -v n="$NUM_PARALLEL" -v i="$PARALLEL_INDEX" 'NR % n == i')
+          printf -- '- %s\n' "${files[@]}"
+          oj-verify run "${files[@]}" --tle 30 -j "$(nproc)"

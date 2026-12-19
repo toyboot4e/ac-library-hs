@@ -20,8 +20,47 @@
       forEachSystem =
         f: lib.genAttrs lib.systems.flakeExposed (system: f nixpkgs.legacyPackages.${system});
 
-      hsFor = pkgs: pkgs.haskell.packages.ghc984;
       cabalFor = pkgs: pkgs.haskellPackages.cabal-install_3_14_2_0;
+
+      libSrc = lib.fileset.toSource {
+        root = ./.;
+        fileset = lib.fileset.unions [
+          ./ac-library-hs.cabal
+          ./CHANGELOG.md
+          ./LICENSE
+          ./README.md
+          ./benchmarks
+          ./examples
+          ./src
+          ./test
+        ];
+      };
+
+      hsFor =
+        pkgs:
+        pkgs.haskell.packages.ghc984.extend (
+          final: _: {
+            ac-library-hs = final.callCabal2nix "ac-library-hs" libSrc { };
+            verify = final.callCabal2nix "verify" ./verify { };
+          }
+        );
+
+      # GHC with every dependency of the cabal project, so `cabal` needs no Hackage access
+      cabalShellFor =
+        pkgs:
+        {
+          extraPackages ? [ ],
+          shellHook ? "",
+        }:
+        (hsFor pkgs).shellFor {
+          packages = p: [
+            p.ac-library-hs
+            p.verify
+          ];
+          doBenchmark = true;
+          nativeBuildInputs = [ (cabalFor pkgs) ] ++ extraPackages;
+          inherit shellHook;
+        };
 
       treefmtEval = forEachSystem (
         pkgs:
@@ -36,8 +75,6 @@
       treefmtFor = pkgs: treefmtEval.${pkgs.stdenv.hostPlatform.system}.config.build;
 
       verifyToolsFor = pkgs: [
-        (hsFor pkgs).ghc
-        (cabalFor pkgs)
         pkgs.online-judge-tools
         (pkgs.online-judge-verify-helper.overridePythonAttrs (old: {
           # `pkg_resources` was removed from setuptools
@@ -53,21 +90,31 @@
     in
     {
       packages = forEachSystem (pkgs: {
-        default = lib.pipe ((hsFor pkgs).callCabal2nix "ac-library-hs" self { }) [
-          pkgs.haskell.lib.dontCheck
-          pkgs.haskell.lib.dontBenchmark
-          pkgs.haskell.lib.doJailbreak
-        ];
+        default = pkgs.haskell.lib.dontCheck (hsFor pkgs).ac-library-hs;
         format = (treefmtFor pkgs).wrapper;
       });
 
       checks = forEachSystem (pkgs: {
         formatting = (treefmtFor pkgs).check self;
         cabal-check = pkgs.runCommand "cabal-check" { nativeBuildInputs = [ (cabalFor pkgs) ]; } ''
-          cd ${self}
+          cd ${libSrc}
           HOME=$TMPDIR cabal check
           touch $out
         '';
+        test = pkgs.haskell.lib.doBenchmark (hsFor pkgs).ac-library-hs;
+        doctest =
+          pkgs.runCommand "doctest"
+            {
+              inherit (cabalShellFor pkgs { extraPackages = [ (hsFor pkgs).doctest ]; }) nativeBuildInputs;
+            }
+            ''
+              export HOME=$TMPDIR NIX_GHC="$(command -v ghc)" NIX_GHC_LIBDIR="$(ghc --print-libdir)"
+              cp -r --no-preserve=mode ${libSrc} src
+              cd src
+              printf 'packages: ./ac-library-hs.cabal\n' > cabal.project
+              cabal repl --offline --with-ghc=doctest --repl-options='-w -Wdefault'
+              touch $out
+            '';
       });
 
       apps = forEachSystem (
@@ -80,6 +127,8 @@
               pkgs.writeShellApplication {
                 inherit name;
                 runtimeInputs = verifyToolsFor pkgs ++ [
+                  (cabalFor pkgs)
+                  (hsFor pkgs).ghc
                   pkgs.coreutils
                   pkgs.fzf
                   pkgs.git
@@ -107,8 +156,9 @@
           hs = hsFor pkgs;
         in
         {
-          default = pkgs.mkShell {
-            packages =
+          verify = cabalShellFor pkgs { extraPackages = verifyToolsFor pkgs; };
+          default = cabalShellFor pkgs {
+            extraPackages =
               verifyToolsFor pkgs
               ++ (with pkgs; [
                 hs.haskell-language-server

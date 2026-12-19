@@ -15,6 +15,7 @@ import AtCoder.Internal.Assert qualified as ACIA
 import Data.Foldable (for_)
 import Data.Maybe (fromJust)
 import Data.Proxy (Proxy (..))
+import Data.Semigroup (Max (..), Min (..))
 import Data.Typeable (Typeable, typeRep)
 import Data.Vector.Generic qualified as VG
 import Data.Vector.Generic.Mutable qualified as VGM
@@ -24,6 +25,14 @@ import Test.QuickCheck.Classes qualified as QCC
 import Test.QuickCheck.Property qualified as QC
 import Test.Tasty
 import Test.Tasty.QuickCheck qualified as QC
+
+-- orphan instance (QuickCheck < 2.17)
+instance QC.Arbitrary (Max Int) where
+  arbitrary = Max <$> QC.arbitrary
+
+-- orphan instance (QuickCheck < 2.17)
+instance QC.Arbitrary (Min Int) where
+  arbitrary = Min <$> QC.arbitrary
 
 -- | Taken from `quickcheck-classes-base`.
 myForAllShrink ::
