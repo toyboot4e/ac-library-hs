@@ -1,5 +1,5 @@
-amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
 
 local linters = new Mapping<String, Step> {
   ["treefmt"] {
@@ -19,11 +19,37 @@ local linters = new Mapping<String, Step> {
   ["zizmor"] = Builtins.zizmor
 }
 
+local haskellGlob = List("**/*.hs", "**/*.cabal", "cabal.project")
+
+local tests = new Mapping<String, Step> {
+  ["cabal-check"] {
+    glob = haskellGlob
+    check = "cabal check"
+  }
+  ["build"] {
+    glob = haskellGlob
+    check = "cabal build --enable-tests"
+  }
+  ["test"] {
+    glob = haskellGlob
+    depends = List("build")
+    check = "cabal test --enable-tests"
+  }
+  ["doctest"] {
+    glob = haskellGlob
+    depends = List("test")
+    check = "cabal repl --with-ghc=doctest --repl-options='-w -Wdefault'"
+  }
+}
+
 hooks {
   ["pre-commit"] {
     fix = true
     stash = "git"
     steps = linters
+  }
+  ["pre-push"] {
+    steps = tests
   }
   ["commit-msg"] {
     steps {
