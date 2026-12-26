@@ -1,12 +1,16 @@
 #!/usr/bin/env -S bash
 
-dir="$(basename "$1" .hs)"
-app="$dir"
+set -euo pipefail
+
+app="$(basename "$1" .hs)"
 exe="./.main/$app"
 
-rm "$exe" || true
+# `tj verify -j` compiles files in parallel, but `cabal build` can't share `dist-newstyle`
+exec 9>./.main/.lock
+flock 9
+
+rm -f "$exe"
 
 cabal build "$app"
-cp "$(cabal list-bin "$dir")" "$exe"
+cp "$(cabal list-bin "$app")" "$exe"
 chmod +x "$exe"
-

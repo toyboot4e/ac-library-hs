@@ -7,6 +7,10 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    tj = {
+      url = "github:toyboot4e/tj";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -14,6 +18,7 @@
       self,
       nixpkgs,
       treefmt-nix,
+      tj,
     }:
     let
       inherit (nixpkgs) lib;
@@ -75,17 +80,8 @@
       treefmtFor = pkgs: treefmtEval.${pkgs.stdenv.hostPlatform.system}.config.build;
 
       verifyToolsFor = pkgs: [
-        pkgs.online-judge-tools
-        (pkgs.online-judge-verify-helper.overridePythonAttrs (old: {
-          # `pkg_resources` was removed from setuptools
-          postPatch = (old.postPatch or "") + ''
-            sed -i \
-              -e 's/^import pkg_resources$/import importlib.resources/' \
-              -e 's/pkg_resources\.resource_string(_RESOURCE_PACKAGE, \([^)]*\))/importlib.resources.files(_RESOURCE_PACKAGE).joinpath(\1).read_bytes()/' \
-              onlinejudge_verify/documentation/{build,main}.py
-            ! grep -rn pkg_resources onlinejudge_verify
-          '';
-        }))
+        tj.packages.${pkgs.stdenv.hostPlatform.system}.default
+        pkgs.flock
       ];
     in
     {
@@ -139,8 +135,7 @@
                   cd "$(git rev-parse --show-toplevel)/verify"
                   mapfile -t files < <(${selectFiles})
                   [[ ''${#files[@]} -gt 0 ]] || exit 0
-                  touch "''${files[@]}"
-                  oj-verify run "''${files[@]}" --tle 30 -j "$(nproc)"
+                  tj verify --force "''${files[@]}" --tle 30 -j "$(nproc)"
                 '';
               }
             );

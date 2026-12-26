@@ -1,13 +1,13 @@
-# https://online-judge-tools.github.io/verification-helper/document.ja.html
+# https://github.com/toyboot4e/tj#verifying-a-library
 #
 # - `{basedir}`
-#   Expands to the root directroy.
+#   Expands to the root directory.
 #
-# - '{path}'
-#   Expands to the source file path relative to the root directroy, like `graph/shortest_paths.hs`.
+# - `{path}`
+#   Expands to the source file path relative to the root directory, like `graph/shortest_paths.hs`.
 
-[languages.haskell]
+[languages.hs]
 compile = "./compile {path}"
 execute = "./execute {path}"
-
-verification_file_suffix = ".hs"
+# Track src/ changes, too
+list_dependencies = "git ls-files --cached --others --exclude-standard ../src ../ac-library-hs.cabal ../cabal.project src verify.cabal compile execute"

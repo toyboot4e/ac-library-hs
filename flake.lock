@@ -19,7 +19,28 @@
     "root": {
       "inputs": {
         "nixpkgs": "nixpkgs",
+        "tj": "tj",
         "treefmt-nix": "treefmt-nix"
+      }
+    },
+    "tj": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798313142,
+        "narHash": "sha256-Xn06CEMwpU1IfqiJwhTBoR6TloDv106sgXP9EwBOf8s=",
+        "owner": "toyboot4e",
+        "repo": "tj",
+        "rev": "2a997594c724ea1e17944cf03ae75c144b65883c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "toyboot4e",
+        "repo": "tj",
+        "type": "github"
       }
     },
     "treefmt-nix": {

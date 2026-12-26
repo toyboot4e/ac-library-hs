@@ -5,6 +5,7 @@ import Data.Vector.Unboxed qualified as VU
 import Util
 
 -- verification-helper: PROBLEM https://judge.yosupo.jp/problem/incremental_minimum_spanning_forest
+-- verification-helper: TLE 60
 main :: IO ()
 main = do
   (!n, !q) <- ints2

@@ -14,7 +14,6 @@ alias t := test
 alias tf := test-fzf
 alias mt := many-test
 alias mmt := many-many-test
-alias to := touch
 alias v := verify
 alias va := verify-all
 alias ta := test-all
@@ -111,21 +110,17 @@ many-many-test opts='':
 mmmt opts='':
     cabal test --enable-tests --test-options '--quickcheck-tests 100000 {{opts}}'
 
-# touches all the verification source files
-touch:
-    touch verify/app/*
-
 # runs local test for selected online judge problems
 verify:
     #!/usr/bin/env bash
     cd verify
     files="$(ls app/*.hs | fzf -m --history .fzf-history)"
-    touch $files
-    oj-verify run $files --tle 30 -j $(nproc)
+    [[ -n "$files" ]] || exit 0
+    tj verify --force $files --tle 30 -j $(nproc)
 
 # runs local test for all of the online judge problems
 verify-all:
-    cd verify && touch app/* && oj-verify run app/*.hs --tle 30 -j $(nproc)
+    cd verify && tj verify --force app/*.hs --tle 30 -j $(nproc)
 
 # runs all of the local tests
 test-all:

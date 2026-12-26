@@ -76,10 +76,10 @@ jobs:
           use-flakehub: false
           diagnostic-endpoint: ''
 
-      # TODO: cache `~/.cache/online-judge-tools/library-checker-problems/`
+      # TODO: cache `~/.cache/tj/library-checker-problems/`
       # TODO: cache `.verify-helper/cache/`
 
-      - name: Run oj-verify
+      - name: Run tj verify
         working-directory: verify
         env:
           # no Hackage repository: use only the Haskell packages from Nix
@@ -90,4 +90,4 @@ jobs:
         run: |
           mapfile -t files < <(find app/ -type f | awk -v n="$NUM_PARALLEL" -v i="$PARALLEL_INDEX" 'NR % n == i')
           printf -- '- %s\n' "${files[@]}"
-          oj-verify run "${files[@]}" --tle 30 -j "$(nproc)"
+          tj verify "${files[@]}" --tle 30 -j "$(nproc)"
