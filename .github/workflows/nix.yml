@@ -26,36 +26,10 @@ jobs:
         with:
           github_access_token: ${{ github.token }}
 
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
-        with:
-          use-flakehub: false
-          diagnostic-endpoint: ''
-
       - name: Run flake checks
         run: nix flake check -L
 
-  verify-shell:
-    name: Build the verify shell
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: cachix/install-nix-action@v32.1.1
-        with:
-          github_access_token: ${{ github.token }}
-
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
-        with:
-          use-flakehub: false
-          diagnostic-endpoint: ''
-
-      - name: Build the verify shell
-        run: nix develop .#verify -L --command true
-
   verify:
-    needs: verify-shell
     name: Verify (shard ${{ matrix.parallel-index }})
     runs-on: ubuntu-latest
     strategy:
@@ -70,11 +44,6 @@ jobs:
       - uses: cachix/install-nix-action@v32.1.1
         with:
           github_access_token: ${{ github.token }}
-
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
-        with:
-          use-flakehub: false
-          diagnostic-endpoint: ''
 
       # TODO: cache `~/.cache/tj/library-checker-problems/`
       # TODO: cache `.verify-helper/cache/`

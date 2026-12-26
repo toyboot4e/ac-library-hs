@@ -9,7 +9,6 @@ workflows:
     '.github/workflows/nix.yml':
         - 'actions/checkout@v7.0.1'
         - 'cachix/install-nix-action@v32.1.1'
-        - 'determinatesystems/magic-nix-cache-action@v15'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -21,11 +20,6 @@ dependencies:
         commit: 'sha1-f0447bf06aa65bf41cbcb8dc59be1676534b620c'
         owner_id: 36824654
         repo_id: 212301524
-    'determinatesystems/magic-nix-cache-action@v15':
-        ref: 'v15'
-        commit: 'sha1-84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7'
-        owner_id: 80991770
-        repo_id: 657706878
     'github/codeql-action@33d7b85da1a04171e211befe2c739303b9a4c066':
         ref: 'v4.39.3'
         commit: 'sha1-33d7b85da1a04171e211befe2c739303b9a4c066'
