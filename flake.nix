@@ -80,7 +80,7 @@
       treefmtFor = pkgs: treefmtEval.${pkgs.stdenv.hostPlatform.system}.config.build;
 
       verifyToolsFor = pkgs: [
-        tj.packages.${pkgs.stdenv.hostPlatform.system}.default
+        self.packages.${pkgs.stdenv.hostPlatform.system}.tj
         pkgs.flock
       ];
     in
@@ -88,6 +88,7 @@
       packages = forEachSystem (pkgs: {
         default = pkgs.haskell.lib.dontCheck (hsFor pkgs).ac-library-hs;
         format = (treefmtFor pkgs).wrapper;
+        tj = tj.packages.${pkgs.stdenv.hostPlatform.system}.default;
       });
 
       checks = forEachSystem (pkgs: {

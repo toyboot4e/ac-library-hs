@@ -29,7 +29,36 @@ jobs:
       - name: Run flake checks
         run: nix flake check -L
 
+  tj:
+    name: Build tj
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Look for tj built from the same `flake.lock`
+        id: cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/nix-tj
+          key: tj-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock') }}
+
+      - uses: cachix/install-nix-action@v32.1.1
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          github_access_token: ${{ github.token }}
+
+      - name: Build tj
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: nix build .#tj -L --no-link
+
+      - name: Export tj
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: nix copy --to "file://$HOME/.cache/nix-tj?compression=zstd" .#tj
+
   verify:
+    needs: tj
     name: Verify (shard ${{ matrix.parallel-index }})
     runs-on: ubuntu-latest
     strategy:
@@ -44,6 +73,19 @@ jobs:
       - uses: cachix/install-nix-action@v32.1.1
         with:
           github_access_token: ${{ github.token }}
+
+      - name: Restore tj
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ~/.cache/nix-tj
+          key: tj-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock') }}
+          fail-on-cache-miss: true
+
+      - name: Import tj
+        run: nix copy --no-check-sigs --from "file://$HOME/.cache/nix-tj" "$(nix eval --raw .#tj)"
+
+      - name: Build the verify shell
+        run: nix develop .#verify -L --command tj --version
 
       # TODO: cache `~/.cache/tj/library-checker-problems/`
       # TODO: cache `.verify-helper/cache/`
