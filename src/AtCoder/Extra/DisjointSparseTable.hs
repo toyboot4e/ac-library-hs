@@ -27,7 +27,6 @@ data DisjointSparseTable a = DisjointSparseTable
 
 -- | \(O(n \log n)\) Creates a [`DisjointSparseTable`] over a sequense of monoid values.
 build :: (Monoid a, VU.Unbox a) => VU.Vector a -> DisjointSparseTable a
--- TODO: handle length zero
 build xs = DisjointSparseTable {..}
   where
     !nDst = VU.length xs
@@ -41,29 +40,24 @@ build xs = DisjointSparseTable {..}
         VU.iforM_ xs $ \i x -> do
           VGM.write row i x
 
-        -- interval: sum of suffix/prefix product lengths (<-|->)
-        let interval = bit (i + 2)
+        -- len: length of a suffix/prefix product (<-| or |->)
+        let len = bit i
 
-        -- length: half of the interval (<-| or |->)
-        let len = bit (i + 1)
+        -- interval: length of a pair of them (<-|->)
+        let interval = 2 * len
 
-        -- TODO: handle length < 2^x case
-        for_ [0 .. nDst `div` interval - 1] $ \j -> do
-          -- just copy
-          let midL = interval * j + len - 1
-          let midR = interval * j + len
+        for_ [len, len + interval .. nDst - 1] $ \mid -> do
+          -- prefix products over [mid, mid + len)
+          for_ [mid + 1 .. min nDst (mid + len) - 1] $ \j -> do
+            acc <- VGM.read row (j - 1)
+            v <- VGM.read row j
+            VGM.write row j $! acc <> v
 
-          -- scan in-place [midR, midR + len)
-          for_ [1 .. len - 1] $ \d -> do
-            v1 <- VGM.read row (midR + d - 1)
-            v2 <- VGM.read row (midR + d)
-            VGM.write row (midR + d) $! v1 <> v2
-
-          -- scan in-place [midL, midR)
-          for_ [1 .. len - 1] $ \d -> do
-            v1 <- VGM.read row (midL + d - 1)
-            v2 <- VGM.read row (midL + d)
-            VGM.write row (midL + d) $! v1 <> v2
+          -- suffix products over [mid - len, mid)
+          for_ [mid - 2, mid - 3 .. mid - len] $ \j -> do
+            acc <- VGM.read row (j + 1)
+            v <- VGM.read row j
+            VGM.write row j $! v <> acc
       pure vecData
 
 {-# INLINE msbOf #-}
